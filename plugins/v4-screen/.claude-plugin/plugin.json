@@ -1,5 +1,0 @@
-{
-  "name": "v4-screen",
-  "description": "Method's V4 template creator: audit, update, migrate or build V4 App Builder screen templates against the live V4 design principles and Method AI principles on Confluence. Rules are fetched fresh on every run.",
-  "author": { "name": "Dawid Zurowski" }
-}

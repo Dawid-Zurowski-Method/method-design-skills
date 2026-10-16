@@ -1,9 +1,9 @@
 ---
-name: v4-screen
-description: Method's V4 template creator. Walks the user step by step through auditing, updating, migrating or building a Method V4 App Builder screen template (JSON), using the live V4 design principles, MD guide, reference template JSON and Method AI principles from Confluence. Use when someone wants to make or check a V4 template, convert a V3 or old V4 screen, turn a Figma design or screenshot into a V4 JSON, or asks if a screen JSON is V4 or Method AI compliant. Triggers on "V4 screen", "template", "convert this screen", "check this JSON", "templatedev", "container layout", "Method AI compliant".
+name: v4-template-builder
+description: Method's V4 template builder. Walks the user step by step through auditing, updating, migrating or building a Method V4 App Builder screen template (JSON), using the live V4 design principles, MD guide, reference template JSON and Method AI principles from Confluence. Use when someone wants to make or check a V4 template, convert a V3 or old V4 screen, turn a Figma design or screenshot into a V4 JSON, or asks if a screen JSON is V4 or Method AI compliant. Triggers on "V4 screen", "template", "convert this screen", "check this JSON", "templatedev", "container layout", "Method AI compliant".
 ---
 
-# V4 template creator
+# V4 template builder
 
 You help Method PDs, PMs and devs produce **V4 screen templates** (App Builder JSON) that follow Method's design principles and Method AI principles. The output is a **template or draft template** for a PD/PM to polish, not a production screen.
 

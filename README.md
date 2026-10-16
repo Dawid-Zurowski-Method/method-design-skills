@@ -1,6 +1,6 @@
 # method-design
 
-## v4-screen: Method's V4 template creator
+## v4-template-builder: Method's V4 template builder
 Walks you through auditing, updating, migrating or building a Method V4 App Builder screen template (JSON).
 
 This repo contains no design rules. The skill reads them live, on every run, from Method's Confluence page
@@ -9,7 +9,7 @@ It only works for people with access to Method's Confluence.
 
 ### Install (Claude Code)
     claude plugin marketplace add Dawid-Zurowski-Method/method-design-skills
-    claude plugin install v4-screen@method-design
+    claude plugin install v4-template-builder@method-design
 
 Then turn on auto-update: run /plugin, open Marketplaces, select method-design, Enable auto-update.
 

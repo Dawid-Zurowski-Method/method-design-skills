@@ -1,16 +1,16 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "method-design",
-  "description": "Method design tools. v4-screen: Method's V4 template creator (rules live on Method's Confluence).",
+  "description": "Method design tools. v4-template-builder: Method's V4 template builder (rules live on Method's Confluence).",
   "owner": {
     "name": "Dawid Zurowski"
   },
   "plugins": [
     {
-      "name": "v4-screen",
-      "description": "Method's V4 template creator: audit, update, migrate or build V4 screen templates against the live V4 and Method AI principles.",
+      "name": "v4-template-builder",
+      "description": "Method's V4 template builder: audit, update, migrate or create V4 screen templates against the live V4 and Method AI principles.",
       "category": "design",
-      "source": "./plugins/v4-screen"
+      "source": "./plugins/v4-template-builder"
     }
   ]
 }
