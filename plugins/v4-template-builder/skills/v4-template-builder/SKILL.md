@@ -51,6 +51,7 @@ The page has several parts. Use each for its own job:
 | **The JSON tool** | Chrome extension (Method V4 templates) | Tell users to export their screen JSON and import the result with it |
 | **The design principles file (MD)** | The full method: modes, JSON format, container catalogue and names, grouping and geometry, label rules, standard shapes, logic hygiene, migration recipe, compliance checklist, report format, scripts, pitfalls, worked examples | Your main rulebook. Follow its modes and recipes exactly. Its report format is your report format. |
 | **Reference template JSON** | New/Edit Estimate, source of truth | Copy container styles, geometry and control shapes from it. The default reference for transaction screens. |
+| **V3 screen exports** (`v3-screen-exports.zip`) | JSON of 494 V3 stock screens | The original screen when migrating (Step 3b). Read its accounting-version note: most screens only have the QBO/All version |
 | **Design principles (summary)** | The principles in short, incl. "Which source wins" | Precedence and principles |
 | **Method AI principles** | NCNG's rules so Method AI can read and edit screens | Hard requirements, alongside the design principles (Step 6) |
 | **Risks of using this approach** | Things that break silently | A checklist to run on every output (Step 7) |
@@ -74,13 +75,22 @@ Ask only what you don't know yet. If the user's first message already answers so
 |---|---|---|
 | Audit | The template JSON | Screenshot of the screen in the app |
 | Update | The template JSON + what to change | Screenshot or Figma of the target state |
-| Migrate | The current screen's JSON (export with the JSON tool) | Full screenshot of the current screen in the app (shows field order, labels, conditional sections) |
+| Migrate | Nothing extra: the original V3 JSON comes from the page's V3 screen exports (Step 3b). If the screen isn't there, its JSON exported with the JSON tool | A screenshot of the screen in the app (layout only, optional) |
 | Create | A **Figma link** (preferred) or a **screenshot** of a design or of an existing screen | The current V3 screen's JSON if one exists (keeps field bindings and logic) |
 
 4. **Reference template.** If the user's JSON *is* the reference template (identical, or the same "Done" template), say so: most findings are then template vs Confluence discrepancies, so report them under "Raise with PD/PM" instead of as fixes.
    Otherwise use the closest "Done" template to this screen type. If the user can export one from templatedev, use it. Otherwise use the page's reference JSON (New/Edit Estimate), which is always the reference for transaction screens.
 
 **Reading inputs:** a Figma link: read the frame with the Figma MCP (`get_design_context`, `get_screenshot`). If no Figma MCP is connected, ask for a screenshot of the frame. A screenshot: read layout, labels, grouping and order from it. A picture has no field bindings, show/hide logic or defaults, so anything you infer about those is a guess and goes under "Needs binding".
+
+## Step 3b: Migrating a V3 screen? Read the original first
+
+Whenever the screen already exists in V3 (Migrate, or Create for a screen that has a V3 version), read the original V3 JSON before planning anything:
+
+1. **Find it:** `python3 "${CLAUDE_SKILL_DIR}/scripts/fetch_v3.py" "<screen words>"` (e.g. `"new edit estimate"`). It downloads `v3-screen-exports.zip` from the page once and extracts the matches. Several matches is normal: the core screen plus pack variants, and sometimes one file per accounting version (e.g. `...-qbo-us`, `...-qbd`, `...-qbo-global`, `...-xero`). Show the user the matches and confirm which ones are the screen being migrated. No credentials: ask the user to download the zip from the page and attach the JSON.
+2. **Inventory it:** `python3 "${CLAUDE_SKILL_DIR}/scripts/v3_inventory.py" <file>` (pass every accounting-version file of the same screen, each followed by `--version-label QBO|QBOG|QBDT|Xero`). It lists every interactive element (inputs, dropdowns, dates, checkboxes, buttons and menu items, grids and grid columns, address, tags, attachments, signature, sync widget), what starts hidden, and which elements the screen shows or hides by accounting version. With several version files it adds a "Presence by accounting version" list.
+3. **Use it as the checklist:** the new template must contain every element in the inventory. Anything you drop or merge is listed in the report with the reason. Never drop an element silently.
+4. **Know the limits:** a single export is the version that ran on templatedev (QuickBooks Online US). If the screen has separate accounting versions and only one file was found, say so and point to the page's "Screen Accounting Version Differences" link instead of guessing the other versions. The `AccountingSoftware` values the script assumes are printed next to every reading; treat them as unverified until checked with the templatedev accounting override (PL-66761).
 
 ## Step 4: Plan, and confirm before building (Update, Migrate, Create)
 
@@ -124,12 +134,16 @@ Go through the page's **Risks of using this approach** list item by item against
 
 Reply with:
 1. The file path of the new JSON (if any).
-2. The report in the **exact format of the MD's report section**, followed by a **Method AI** block (Step 6) and a **Risk pass** block (Step 7), with guesses and "Raise with PD/PM" items where the reader can't miss them. Name controls, not ids.
+2. The report in the **exact format of the MD's report section**, followed by a **Method AI** block (Step 6), a **Risk pass** block (Step 7) and, when the screen came from V3, a **V3 coverage + accounting versions** block (below), with guesses and "Raise with PD/PM" items where the reader can't miss them. Name controls, not ids.
 3. Next steps:
    - **Devs:** this is a **draft template**. Hand it and the report to the PD/PM to polish before any implementation ticket. Product screens are then built from the polished "Done" template with the v2 migrator and the App Builder, not by importing JSON.
    - **PDs/PMs:** review the open questions, then import.
    - **Import steps (templatedev templates only, never product screens):** publish the current template version first as a backup; import with the JSON tool's Import Screen (it overwrites and Ctrl+Z will not undo it); set the Fog background manually; check Desktop, Tablet and Mobile; re-check show/hide and actions; publish with a version note.
-4. Offer to do the next screen in the same chat (the page's tip: batch screens once the first one looks right).
+4. **V3 coverage + accounting versions** (migrations only), always LAST so it's easy to find:
+   - Coverage: `<n> of <n> V3 elements kept`, then any element dropped or merged, with the reason.
+   - A table of every element that only shows on some accounting versions: element (by label) · shown on (QBO / QBOG / QBDT / Xero) · source (action logic in the export, or comparison of version files). Then one line per element saying what to set up in App Builder, e.g. "Show/Hide Controls on screen load: show `Sales rep` when AccountingSoftware is QuickBooks Desktop; hide otherwise."
+   - Do **not** write these accounting show/hide actions into the JSON yourself. The JSON format can hold them, but under the current rule (Claude doesn't execute screen logic changes until NCNG's validator exists) and while one-screen-vs-four-versions is still being decided (PL-66811), a person sets them up in App Builder from this list.
+5. Offer to do the next screen in the same chat (the page's tip: batch screens once the first one looks right).
 
 ## Rules for you
 
