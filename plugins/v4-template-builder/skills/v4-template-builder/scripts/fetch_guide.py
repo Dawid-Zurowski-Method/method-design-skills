@@ -10,6 +10,7 @@ import base64, html, json, os, re, sys, tempfile, urllib.parse, urllib.request
 
 BASE = "https://method.atlassian.net/wiki"
 PAGE_ID = "1338474556"
+SAS_PAGE_ID = "1403584513"  # No-code Screen Review: V4 Stock Apps Standards (only review checklist for stock app screens)
 
 
 def creds():
@@ -91,6 +92,14 @@ def main():
         dest = os.path.join(out, js["title"].replace("/", "-"))
         open(dest, "wb").write(get(BASE + js["_links"]["download"], auth, raw=True))
         result["template_json"] = dest
+    try:
+        sas = get(f"{BASE}/rest/api/content/{SAS_PAGE_ID}?expand=body.storage,version", auth)
+        sas_text = to_text(sas["body"]["storage"]["value"])
+        open(os.path.join(out, "sas.md"), "w").write(sas_text)
+        m = re.search(r"Version:\s*([\d.]+)", sas_text)
+        result.update(sas=os.path.join(out, "sas.md"), sas_version=m.group(1) if m else f"page v{sas['version']['number']}")
+    except Exception as e:  # noqa: BLE001
+        result["sas"] = f"FETCH_FAILED ({e}); read page {SAS_PAGE_ID} with the connector"
     for k, v in result.items():
         print(f"{k}: {v}")
     if not md:

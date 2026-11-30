@@ -30,16 +30,17 @@ Use the first route that works:
 - `method_ai.md`: the Method AI rules
 - the reference template JSON
 - `v4_check.py` and `tree.py`, extracted from the MD guide
+- `sas.md`: **No-code Screen Review: V4 Stock Apps Standards (SAS)**, page `1403584513`, the only review checklist for stock app screens (owned by the No Code team)
 
 If it prints `NO_CREDENTIALS`, tell the user once, in one line: "For full access, create a token at https://id.atlassian.com/manage-profile/security/api-tokens (Method Google login) and save it to ~/.config/method-v4/credentials." Then use route B.
 
-**B. Atlassian connector.** Read page `1338474556` with the user's Confluence connector. The MD guide is in the expand **"Design principles file (full text, read by the Claude skill)"**. The Method AI rules are the bullets under **Rules** in **Method AI principles**. The reference JSON is an attachment you may not be able to download; if you need it, ask the user to download **Reference template JSON** from the page and attach it.
+**B. Atlassian connector.** Read page `1338474556` with the user's Confluence connector. The MD guide is in the expand **"Design principles file (full text, read by the Claude skill)"**. The Method AI rules are the bullets under **Rules** in **Method AI principles**. The reference JSON is an attachment you may not be able to download; if you need it, ask the user to download **Reference template JSON** from the page and attach it. Also read page `1403584513` (V4 Stock Apps Standards, SAS) for stock app reviews.
 
 **C. Manual.** Ask the user to open the page (Method Google login) and attach the MD file and the reference JSON.
 
 Read `page.md` and `guide.md` **in full** (they are long; do not skim a truncated view).
 
-Open your first message with what you actually loaded, using the real numbers: `Loaded live: V4 page v<n>, MD guide v<x.y>, Method AI rules: <count>, reference: <template>.`
+Open your first message with what you actually loaded, using the real numbers: `Loaded live: V4 page v<n>, MD guide v<x.y>, SAS v<x.y>, Method AI rules: <count>, reference: <template>.`
 
 ## Step 2: Read the page the right way
 
@@ -49,9 +50,10 @@ The page has several parts. Use each for its own job:
 |---|---|---|
 | **TLDR / What this is / How to migrate a screen** | The human process | The order of work and the import steps to remind the user of at the end |
 | **The JSON tool** | Chrome extension (Method V4 templates) | Tell users to export their screen JSON and import the result with it |
-| **The design principles file (MD)** | The full method: modes, JSON format, container catalogue and names, grouping and geometry, label rules, standard shapes, logic hygiene, migration recipe, compliance checklist, report format, scripts, pitfalls, worked examples | Your main rulebook. Follow its modes and recipes exactly. Its report format is your report format. |
+| **The design principles file (MD)** | The full method: modes, JSON format, container catalogue and names, grouping and geometry, label rules, standard shapes, logic hygiene, migration recipe, design check (§8), report format, scripts, pitfalls, worked examples | Your main rulebook for design. Follow its modes and recipes exactly. Its report format is your report format. |
 | **Reference template JSON** | New/Edit Estimate, source of truth | Copy container styles, geometry and control shapes from it. The default reference for transaction screens. |
 | **V3 screen exports** (`v3-screen-exports.zip`) | JSON of 494 V3 stock screens | The original screen when migrating (Step 3b). Read its accounting-version note: most screens only have the QBO/All version |
+| **V4 Stock Apps Standards (SAS)** (`sas.md`, separate page) | The only review checklist for stock app screens: context, style, correctness, data and security, migration, accounting copies, verification. It cites the MD's §1 principles instead of restating them | The full review of a stock app screen (Step 5). Cite its rule IDs (e.g. STY-11, COR-05). The design page wins on general design principles; screen-specific design exceptions live in SAS with a PD or PA sign-off |
 | **Design principles (summary)** | The principles in short, incl. "Which source wins" | Precedence and principles |
 | **Method AI principles** | NCNG's rules so Method AI can read and edit screens | Hard requirements, alongside the design principles (Step 6) |
 | **Risks of using this approach** | Things that break silently | A checklist to run on every output (Step 7) |
@@ -104,7 +106,7 @@ Never silently invent a layout decision. These JSONs get imported and built on.
 
 ## Step 5: Build or audit
 
-- **Audit:** run the MD's Mode A on the JSON. Run `v4_check.py` and `tree.py` (Desktop, Tablet, Mobile), then the MD's manual checklist. **Do not edit the file.**
+- **Audit:** run the MD's Mode A (its §8 design check) on the JSON: `v4_check.py` and `tree.py` (Desktop, Tablet, Mobile), then the §1 principles and §3 names by reading the tree. For a stock app screen, then review it against SAS (`sas.md`) and cite its rule IDs. **Do not edit the file.**
 - **Update:** apply only the agreed changes, following the MD. Keep all ids, logic, `CurrentState` values and V3 defaults that are not part of the change.
 - **Migrate:** follow the MD's migration recipe step by step (Mode B), using the reference template's containers and styles.
 - **Create:** follow the MD's Mode C. Build from the reference template's own controls and containers, never invent new control shapes.
@@ -115,7 +117,7 @@ For every output JSON:
 3. Run `v4_check.py`. Fix every FAIL and re-run until there are none. Review the warnings and fix those that apply.
 4. Run `tree.py` for all three breakpoints and check that the structure matches the plan.
 
-If you cannot run Python (e.g. no code execution), apply the MD's checklist by reading the JSON, and say in the report that the checker was not run.
+If you cannot run Python (e.g. no code execution), check the JSON against the MD's §1 principles (and SAS for a stock app screen) by reading it, and say in the report that the checker was not run.
 
 ## Step 6: Method AI principles (every goal)
 
