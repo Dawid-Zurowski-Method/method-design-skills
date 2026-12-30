@@ -12,7 +12,7 @@ Exit 2 = no credentials, 1 = fetch failed, 3 = no match.
 import json, os, re, sys, tempfile, zipfile, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fetch_guide import BASE, PAGE_ID, creds, get  # noqa: E402
+from fetch_guide import BASE, PAGE_ID, creds, get, get_attachments  # noqa: E402
 import base64  # noqa: E402
 
 ZIP_NAME = "v3-screen-exports.zip"
@@ -30,7 +30,7 @@ def main():
         return 2
     auth = base64.b64encode(f"{email}:{token}".encode()).decode()
     try:
-        atts = get(f"{BASE}/rest/api/content/{PAGE_ID}/child/attachment?filename={ZIP_NAME}&expand=version", auth)["results"]
+        atts = [a for a in get_attachments(PAGE_ID, auth) if a["title"] == ZIP_NAME]
     except Exception as e:  # noqa: BLE001
         print(f"FETCH_FAILED: {e}"); return 1
     if not atts:
@@ -39,7 +39,7 @@ def main():
     os.makedirs(CACHE, exist_ok=True)
     path = os.path.join(CACHE, f"v3-screen-exports-v{att['version']['number']}.zip")
     if not os.path.exists(path):
-        open(path, "wb").write(get(BASE + att["_links"]["download"], auth, raw=True))
+        open(path, "wb").write(get(BASE + att["downloadLink"], auth, raw=True))
     z = zipfile.ZipFile(path)
     hits = []
     for n in z.namelist():
